@@ -26,24 +26,10 @@ public class pranavcode extends LinearOpMode {
 
 
     private DcMotorEx fl, bl, fr, br, intake, launcher;
-
-
     private CRServo gate;
-
-
     private IMU imu;
-
-
-
-
     private ImuOrientationOnRobot orientation;
-
-
     private double Yaw;
-
-
-
-
 
 
     @Override
@@ -96,8 +82,6 @@ public class pranavcode extends LinearOpMode {
         //Drive has three parameters; direction(can be f, b, l, or r, for forwards backwards, left, and right)
         //ticks, which is distance that can be any positive whole number, and speed, which is a decimal from 0 to 1
         //turn has the exact same parameters but can only go left and right
-
-
 
 
         // ENTER YOUR CODE HERE FOR DRIVING/SHOOTING
