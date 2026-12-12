@@ -20,7 +20,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 //import org.firstinspires.ftc.robotcore.internal.ftdi.eeprom.FT_EEPROM_232H;
 
 
-//MAKE SURE TO CHANGE CLASS NAME TO MATCH THE NAME OF THE .JAVA FILE
+// MAKE SURE TO CHANGE CLASS NAME TO MATCH THE NAME OF THE .JAVA FILE
 @Autonomous(name = "yourfilename")
 public class pranavcode extends LinearOpMode {
 
@@ -46,7 +46,7 @@ public class pranavcode extends LinearOpMode {
         imu = hardwareMap.get(IMU.class, "imu");
 
 
-//you may have to change this to fr and br if your robot is moving in the wrong direction
+// you may have to change this to fr and br if your robot is moving in the wrong direction
         fl.setDirection(DcMotorSimple.Direction.REVERSE);
         bl.setDirection(DcMotorSimple.Direction.REVERSE);
 
@@ -78,10 +78,10 @@ public class pranavcode extends LinearOpMode {
 
 
         waitForStart();
-        //There are two function for movement; YOU WILL HAVE TO MAKE YOUR OWN SHOOTING AND INTAKING FUNCTIONS
-        //Drive has three parameters; direction(can be f, b, l, or r, for forwards backwards, left, and right)
-        //ticks, which is distance that can be any positive whole number, and speed, which is a decimal from 0 to 1
-        //turn has the exact same parameters but can only go left and right
+        // There are two function for movement; YOU WILL HAVE TO MAKE YOUR OWN SHOOTING AND INTAKING FUNCTIONS
+        // Drive has three parameters; direction(can be f, b, l, or r, for forwards backwards, left, and right)
+        // ticks, which is distance that can be any positive whole number, and speed, which is a decimal from 0 to 1
+        // turn has the exact same parameters but can only go left and right
 
 
         // ENTER YOUR CODE HERE FOR DRIVING/SHOOTING
@@ -97,12 +97,12 @@ public class pranavcode extends LinearOpMode {
 
     public void drive(String direction, int ticks, double speed, double degrees){
         double s = speed;
-        //resets encoders
+        // resets encoders
         fr.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         fl.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         br.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         bl.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        //sets the target position of the motors to the ticks value that user inputted
+        // sets the target position of the motors to the ticks value that user inputted
         if(direction.equalsIgnoreCase("f")) {
             //robot is moving forward so all motors have to move forward, so they are positive
             fr.setTargetPosition(ticks);
@@ -110,12 +110,12 @@ public class pranavcode extends LinearOpMode {
             br.setTargetPosition(ticks);
             bl.setTargetPosition(ticks);
         } else if(direction.equalsIgnoreCase("b")) {
-//robot is moving backward so all motors have to move backward, so they are negative
+// robot is moving backward so all motors have to move backward, so they are negative
             fr.setTargetPosition(-ticks);
             fl.setTargetPosition(-ticks);
             br.setTargetPosition(-ticks);
             bl.setTargetPosition(-ticks);
-//for strafing motors that are the diagonal have to move same direction
+// for strafing motors that are the diagonal have to move same direction
         } else if (direction.equalsIgnoreCase("r")){
             fr.setTargetPosition(-ticks);
             fl.setTargetPosition(ticks);
@@ -127,30 +127,30 @@ public class pranavcode extends LinearOpMode {
             br.setTargetPosition(-ticks);
             bl.setTargetPosition(ticks);
         }
-        //sets motors to run to position defined above
+        // sets motors to run to position defined above
         fr.setMode(DcMotor.RunMode.RUN_TO_POSITION);
         fl.setMode(DcMotor.RunMode.RUN_TO_POSITION);
         br.setMode(DcMotor.RunMode.RUN_TO_POSITION);
         bl.setMode(DcMotor.RunMode.RUN_TO_POSITION);
         while(fr.isBusy() || br.isBusy() || fl.isBusy() || bl.isBusy()){
-            //isbusy() basically checks if the robot has reached its target position; if it hasn’t the while loop will send power to motors
-            //Yaw defines the number of angles left (negative) or right (positive) that the bot has moved, and is displayed on the driver station
+            // isbusy() basically checks if the robot has reached its target position; if it hasn’t the while loop will send power to motors
+            // Yaw defines the number of angles left (negative) or right (positive) that the bot has moved, and is displayed on the driver station
             Yaw = imu.getRobotYawPitchRollAngles().getYaw();
             telemetry.addData("Yaw:", Yaw);
             telemetry.update();
-            //checks if the robot's Yaw is within 1.5 degrees of the target value, if not, it adjusts
+            // checks if the robot's Yaw is within 1.5 degrees of the target value, if not, it adjusts
             if(Math.abs(Yaw-degrees)<1.5) {
                 fl.setPower(s);
                 fr.setPower(s);
                 bl.setPower(s);
                 br.setPower(s);
-                //if Yaw is greater than target degrees, decrease power of fl and bl to realign bot
+                // if Yaw is greater than target degrees, decrease power of fl and bl to realign bot
             } else if (Yaw>degrees) {
                 fl.setPower(s*0.8);
                 fr.setPower(s);
                 bl.setPower(s*0.8);
                 br.setPower(s);
-                //if Yaw is less than target degrees, decrease power of fr and br to realign bot
+                // if Yaw is less than target degrees, decrease power of fr and br to realign bot
             } else if (Yaw<degrees) {
                 fl.setPower(s);
                 fr.setPower(s*0.8);
@@ -167,7 +167,7 @@ public class pranavcode extends LinearOpMode {
         fl.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         br.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         bl.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        //for turning, motors on the same side have to move in the same direction.
+        // for turning, motors on the same side have to move in the same direction.
         if (direction.equalsIgnoreCase("L")) {
             while (Math.abs(Yaw - degrees) < 1.5) {
                 fl.setPower(-s);
