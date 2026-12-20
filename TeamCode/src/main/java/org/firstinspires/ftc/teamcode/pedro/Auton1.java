@@ -8,7 +8,6 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.ImuOrientationOnRobot;
 //import com.qualcomm.robotcore.hardware.Servo;
-import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 //import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -21,16 +20,16 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 
 // MAKE SURE TO CHANGE CLASS NAME TO MATCH THE NAME OF THE .JAVA FILE
-@Autonomous(name = "yourfilename")
-public class pranavcode extends LinearOpMode {
+@Autonomous(name = "ForwardDrive")
+public class Auton1 extends LinearOpMode {
 
 
     private DcMotorEx fl, bl, fr, br, intake, launcher;
-    private CRServo gate;
+//    private CRServo gate;
     private IMU imu;
     private ImuOrientationOnRobot orientation;
     private double Yaw;
-
+    private double avgMotorTick;
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -42,7 +41,7 @@ public class pranavcode extends LinearOpMode {
         br = hardwareMap.get(DcMotorEx.class, "backRightMotor");
         intake = hardwareMap.get(DcMotorEx.class, "intake");
         launcher = hardwareMap.get(DcMotorEx.class, "launcher");
-        gate = hardwareMap.get(CRServo.class, "gate");
+//        gate = hardwareMap.get(CRServo.class, "gate");
         imu = hardwareMap.get(IMU.class, "imu");
 
 
@@ -72,7 +71,7 @@ public class pranavcode extends LinearOpMode {
         br.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 
 
-        orientation = new RevHubOrientationOnRobot(RevHubOrientationOnRobot.LogoFacingDirection.RIGHT, RevHubOrientationOnRobot.UsbFacingDirection.UP);
+        orientation = new RevHubOrientationOnRobot(RevHubOrientationOnRobot.LogoFacingDirection.RIGHT, RevHubOrientationOnRobot.UsbFacingDirection.FORWARD);
         imu.initialize(new IMU.Parameters(orientation));
         imu.resetYaw();
 
@@ -90,7 +89,9 @@ public class pranavcode extends LinearOpMode {
             telemetry.update();
 
 
-            drive("f", 1000, 0.8, 0);
+            drive("f", 1500, 0.7, 0);
+            sleep(200);
+            drive("dfr", 2000, 0.7, 0);
         }
     }
 
@@ -126,6 +127,22 @@ public class pranavcode extends LinearOpMode {
             fl.setTargetPosition(-ticks);
             br.setTargetPosition(-ticks);
             bl.setTargetPosition(ticks);
+        } else if(direction.equalsIgnoreCase("dfl")){
+            fr.setTargetPosition(ticks);
+            fl.setTargetPosition(0);
+            br.setTargetPosition(0);
+            bl.setTargetPosition(ticks);
+        } else if(direction.equalsIgnoreCase("dfr")){
+            fr.setTargetPosition(0);
+            fl.setTargetPosition(ticks);
+            br.setTargetPosition(ticks);
+            bl.setTargetPosition(0);
+        } else if(direction.equalsIgnoreCase("dbl")){
+            fr.setTargetPosition(-ticks);
+            bl.setTargetPosition(-ticks);
+        } else if(direction.equalsIgnoreCase("dbr")) {
+            fl.setTargetPosition(-ticks);
+            br.setTargetPosition(-ticks);
         }
         // sets motors to run to position defined above
         fr.setMode(DcMotor.RunMode.RUN_TO_POSITION);
@@ -133,25 +150,26 @@ public class pranavcode extends LinearOpMode {
         br.setMode(DcMotor.RunMode.RUN_TO_POSITION);
         bl.setMode(DcMotor.RunMode.RUN_TO_POSITION);
         while(fr.isBusy() || br.isBusy() || fl.isBusy() || bl.isBusy()){
+
             // isbusy() basically checks if the robot has reached its target position; if it hasn’t the while loop will send power to motors
             // Yaw defines the number of angles left (negative) or right (positive) that the bot has moved, and is displayed on the driver station
             Yaw = imu.getRobotYawPitchRollAngles().getYaw();
             telemetry.addData("Yaw:", Yaw);
             telemetry.update();
             // checks if the robot's Yaw is within 1.5 degrees of the target value, if not, it adjusts
-            if(Math.abs(Yaw-degrees)<1.5) {
+            if(Math.abs(Yaw-degrees)<0.5) {
                 fl.setPower(s);
                 fr.setPower(s);
                 bl.setPower(s);
                 br.setPower(s);
                 // if Yaw is greater than target degrees, decrease power of fl and bl to realign bot
-            } else if (Yaw>degrees) {
+            } else if (Yaw<degrees) {
                 fl.setPower(s*0.8);
                 fr.setPower(s);
                 bl.setPower(s*0.8);
                 br.setPower(s);
                 // if Yaw is less than target degrees, decrease power of fr and br to realign bot
-            } else if (Yaw<degrees) {
+            } else if (Yaw>degrees) {
                 fl.setPower(s);
                 fr.setPower(s*0.8);
                 bl.setPower(s);
@@ -169,18 +187,18 @@ public class pranavcode extends LinearOpMode {
         bl.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         // for turning, motors on the same side have to move in the same direction.
         if (direction.equalsIgnoreCase("L")) {
-            while (Math.abs(Yaw - degrees) < 1.5) {
+            while (Math.abs(Yaw - degrees) > 1.5) {
                 fl.setPower(-s);
                 fr.setPower(s);
                 bl.setPower(-s);
                 br.setPower(s);
             }
         } else if(direction.equalsIgnoreCase("R")){
-            while (Math.abs(Yaw-degrees)>1.5){
+            while (Math.abs(Yaw-degrees)<1.5){
                 fl.setPower(s);
                 fr.setPower(-s);
                 bl.setPower(s);
-                br.setPower(s);
+                br.setPower(-s);
             }
         }
     }
