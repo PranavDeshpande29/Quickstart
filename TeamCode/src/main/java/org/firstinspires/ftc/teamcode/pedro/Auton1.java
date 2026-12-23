@@ -5,6 +5,7 @@ package org.firstinspires.ftc.teamcode.pedro;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.ImuOrientationOnRobot;
 //import com.qualcomm.robotcore.hardware.Servo;
@@ -12,6 +13,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 //import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 
 //import org.firstinspires.ftc.robotcore.external.JavaUtil;
@@ -26,10 +28,12 @@ public class Auton1 extends LinearOpMode {
 
     private DcMotorEx fl, bl, fr, br, intake, launcher;
 //    private CRServo gate;
+    private CRServo feeder, slapper;
     private IMU imu;
     private ImuOrientationOnRobot orientation;
     private double Yaw;
     private double avgMotorTick;
+    private ElapsedTime stepClock = new ElapsedTime();
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -43,6 +47,8 @@ public class Auton1 extends LinearOpMode {
         launcher = hardwareMap.get(DcMotorEx.class, "launcher");
 //        gate = hardwareMap.get(CRServo.class, "gate");
         imu = hardwareMap.get(IMU.class, "imu");
+        feeder = hardwareMap.get(CRServo.class, "feeder");
+        slapper = hardwareMap.get(CRServo.class, "slapper");
 
 
 // you may have to change this to fr and br if your robot is moving in the wrong direction
@@ -77,6 +83,7 @@ public class Auton1 extends LinearOpMode {
 
 
         waitForStart();
+        stepClock.reset();
         // There are two function for movement; YOU WILL HAVE TO MAKE YOUR OWN SHOOTING AND INTAKING FUNCTIONS
         // Drive has three parameters; direction(can be f, b, l, or r, for forwards backwards, left, and right)
         // ticks, which is distance that can be any positive whole number, and speed, which is a decimal from 0 to 1
@@ -88,10 +95,13 @@ public class Auton1 extends LinearOpMode {
             telemetry.addData("Yaw (Z)", Yaw + " Deg. (Heading)");
             telemetry.update();
 
-
-            drive("f", 1500, 0.7, 0);
-            sleep(200);
-            drive("dfr", 2000, 0.7, 0);
+            shoot(3);
+            sleep(100);
+            drive("b",600,0.8,0);
+            sleep(100);
+            drive("r",1200,0.8,0);
+            sleep(100);
+            drive("b,",3300,0.8,0);
         }
     }
 
@@ -201,5 +211,16 @@ public class Auton1 extends LinearOpMode {
                 br.setPower(-s);
             }
         }
+    }
+
+    public void shoot(double durationSeconds) {
+        stepClock.reset();
+        while (opModeIsActive() && stepClock.seconds() < durationSeconds) {
+            feeder.setPower(-1);
+            launcher.setPower(1);
+            slapper.setPower(1);
+        }
+        feeder.setPower(0);
+        launcher.setPower(0);
     }
 }
